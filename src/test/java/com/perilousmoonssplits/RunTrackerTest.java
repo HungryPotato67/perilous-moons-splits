@@ -82,6 +82,24 @@ public class RunTrackerTest
 	}
 
 	@Test
+	public void chestLootCompletesRunAfterOneBossKill()
+	{
+		RunTracker tracker = new RunTracker();
+		tracker.beginRun(0);
+		tracker.onBossCombatStarted(1_000);
+		tracker.onBossKilled(MoonsBoss.BLOOD, 3_000);
+
+		tracker.onChestLooted(null, 8_000);
+
+		assertTrue(tracker.isRunComplete());
+		assertFalse(tracker.isRunActive());
+		assertEquals(1, tracker.getKillOrder().size());
+		assertTrue(tracker.getSplits()[2].isComplete());
+		assertEquals(8_000, tracker.getSplits()[2].getEndTimeMs());
+		assertTrue(tracker.isAwaitingNextRun());
+	}
+
+	@Test
 	public void corridorAfterChestDoesNotStartNextRun()
 	{
 		// Walking shrine/corridor: left chest region, but not yet in a campsite.
