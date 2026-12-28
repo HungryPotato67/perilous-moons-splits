@@ -255,8 +255,12 @@ public class RunTracker
 
 	public void onChestLooted(Client client)
 	{
-		// Only arm after a finished (or partially finished) run that is no longer active.
-		if (runActive || killOrder.isEmpty())
+		onChestLooted(client, System.currentTimeMillis());
+	}
+
+	void onChestLooted(Client client, long nowMs)
+	{
+		if (killOrder.isEmpty())
 		{
 			return;
 		}
@@ -264,6 +268,18 @@ public class RunTracker
 		if (awaitingNextRun)
 		{
 			return;
+		}
+
+		// Opening the chest ends the attempt, even if fewer than three bosses were killed.
+		if (runActive)
+		{
+			int activeSplitIndex = getActiveSplitIndex();
+			if (activeSplitIndex >= 0)
+			{
+				splits[activeSplitIndex].finish(nowMs);
+			}
+			runActive = false;
+			runComplete = true;
 		}
 
 		awaitingNextRun = true;
